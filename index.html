@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3.2 Κανονικά Πολύγωνα - Ερωτήσεις Κατανόησης</title>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --secondary: #64748b;
+            --success: #16a34a;
+            --error: #dc2626;
+            --teacher: #854d0e;
+            --bg: #f8fafc;
+            --card: #ffffff;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background-color: var(--bg);
+            color: #1e293b;
+            margin: 0;
+            transition: all 0.3s ease;
+        }
+
+        body.presentation { font-size: 1.25rem; }
+
+        /* Header & Controls */
+        header {
+            background: #fff;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .controls { display: flex; gap: 1rem; align-items: center; }
+
+        .role-toggle {
+            background: #e2e8f0;
+            padding: 0.25rem;
+            border-radius: 0.5rem;
+            display: flex;
+        }
+
+        .role-btn {
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: 0.375rem;
+            cursor: pointer;
+            font-weight: 600;
+            background: transparent;
+        }
+
+        .role-btn.active { background: white; color: var(--primary); box-shadow: 0 1px 2px rgba(0,0,0,0.1); }
+        .role-btn.teacher.active { color: var(--teacher); }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            justify-content: center;
+            gap: 0.5rem;
+            margin: 1.5rem 0;
+        }
+
+        .tab {
+            padding: 0.75rem 1.5rem;
+            background: #e2e8f0;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.2s;
+        }
+
+        .tab.active { background: var(--primary); color: white; }
+
+        /* Main Layout */
+        main {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1fr 450px;
+            gap: 2rem;
+            padding: 0 1rem 2rem;
+        }
+
+        @media (max-width: 1000px) {
+            main { grid-template-columns: 1fr; }
+            #viz-panel { position: static !important; }
+        }
+
+        .card { background: var(--card); border-radius: 1rem; padding: 1.5rem; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); }
+
+        /* Workflow Steps */
+        .step {
+            border-left: 4px solid #e2e8f0;
+            padding-left: 1.5rem;
+            margin-bottom: 2rem;
+            position: relative;
+            opacity: 0.4;
+            pointer-events: none;
+            transition: 0.3s;
+        }
+
+        .step.active { opacity: 1; pointer-events: auto; border-left-color: var(--primary); }
+        .step.completed { border-left-color: var(--success); }
+
+        .teacher-note {
+            background: #fefce8;
+            border: 1px solid #fef08a;
+            color: var(--teacher);
+            padding: 1rem;
+            border-radius: 0.5rem;
+            margin-top: 1rem;
+            font-style: italic;
+            display: none;
+        }
+
+        .teacher-mode .teacher-note { display: block; }
+
+        /* Inputs */
+        .input-group { margin: 1rem 0; display: flex; align-items: center; gap: 0.5rem; }
+        input[type="number"] { width: 80px; padding: 0.5rem; border: 1px solid #cbd5e1; border-radius: 0.375rem; }
+        .btn-check { background: var(--primary); color: white; border: none; padding: 0.5rem 1rem; border-radius: 0.375rem; cursor: pointer; }
+        .btn-check:hover { opacity: 0.9; }
+
+        /* Visualization */
+        #viz-panel { position: sticky; top: 6rem; height: fit-content; text-align: center; }
+        svg { background: white; border-radius: 0.5rem; max-width: 100%; height: auto; }
+        
+        .viz-controls { margin-top: 1rem; display: flex; flex-direction: column; gap: 0.5rem; }
+        .slider-wrap { display: flex; align-items: center; gap: 1rem; justify-content: center; }
+
+        /* Feedback */
+        .feedback { margin-top: 0.5rem; font-weight: 500; min-height: 1.5rem; }
+        .error { color: var(--error); }
+        .success { color: var(--success); }
+
+        .conclusion-box {
+            background: #f0fdf4;
+            border: 2px solid var(--success);
+            padding: 1rem;
+            border-radius: 0.5rem;
+            margin-top: 1rem;
+            display: none;
+        }
+
+        .hidden { display: none; }
+        
+        /* MCQs */
+        .options { display: grid; gap: 0.5rem; margin-top: 1rem; }
+        .option {
+            padding: 0.75rem;
+            border: 2px solid #e2e8f0;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .option:hover { background: #f1f5f9; }
+        .option.selected { border-color: var(--primary); background: #eff6ff; }
+        .option.correct { background: #dcfce7; border-color: var(--success); }
+        .option.wrong { background: #fee2e2; border-color: var(--error); }
+
+    </style>
+</head>
+<body>
+
+<header>
+    <h2>3.2 Κανονικά Πολύγωνα – Ερωτήσεις Κατανόησης</h2>
+    <div class="controls">
+        <label><input type="checkbox" id="pres-toggle"> Προβολή Τάξης</label>
+        <div class="role-toggle">
+            <button class="role-btn active" id="btn-student" onclick="setRole('student')">Μαθητής</button>
+            <button class="role-btn teacher" id="btn-teacher" onclick="setRole('teacher')">Καθηγητής</button>
+        </div>
+    </div>
+</header>
+
+<div class="tabs">
+    <div class="tab active" onclick="switchTab(1)">Ερώτηση 1</div>
+    <div class="tab" onclick="switchTab(2)">Ερώτηση 2</div>
+    <div class="tab" onclick="switchTab(3)">Ερώτηση 3</div>
+    <div class="tab" onclick="switchTab(4)">Mini Quiz</div>
+</div>
+
+<main>
+    <div id="content-panel" class="card">
+        
+        <div id="q1-area">
+            <h3>Ερώτηση 1: Αναγνώριση Κεντρικής Γωνίας</h3>
+            <p>Επιλέξτε τη σωστή κεντρική γωνία ω για τα παρακάτω κανονικά πολύγωνα:</p>
+            
+            <div class="step active" id="q1-s1">
+                <p><b>Α) Κανονικό εξάγωνο (ν=6)</b></p>
+                <div class="options" id="q1-a-options">
+                    <div class="option" onclick="checkMCQ('q1a', 45, 60)">45°</div>
+                    <div class="option" onclick="checkMCQ('q1a', 60, 60)">60°</div>
+                    <div class="option" onclick="checkMCQ('q1a', 120, 60)">120°</div>
+                </div>
+                <div class="feedback" id="q1a-fb"></div>
+                <div class="teacher-note">
+                    <b>Σενάριο:</b> Ζητήστε από τους μαθητές να διαιρέσουν τον κύκλο (360°) σε 6 ίσα μέρη. 
+                    <b>Συνηθισμένο λάθος:</b> Το 120° είναι η εσωτερική γωνία φ.
+                </div>
+            </div>
+
+            <div class="step" id="q1-s2">
+                <p><b>Β) Ποιο πολύγωνο έχει ω = 90°;</b></p>
+                <div class="options" id="q1-b-options">
+                    <div class="option" onclick="checkMCQ('q1b', 'Τρίγωνο', 'Τετράγωνο')">Ισόπλευρο Τρίγωνο</div>
+                    <div class="option" onclick="checkMCQ('q1b', 'Τετράγωνο', 'Τετράγωνο')">Τετράγωνο</div>
+                    <div class="option" onclick="checkMCQ('q1b', 'Πεντάγωνο', 'Τετράγωνο')">Κανονικό Πεντάγωνο</div>
+                </div>
+                <div class="feedback" id="q1b-fb"></div>
+            </div>
+        </div>
+
+        <div id="q2-area" class="hidden">
+            <h3>Ερώτηση 2: Σχέση ω και φ</h3>
+            <p>Δίνεται κανονικό πολύγωνο με κεντρική γωνία <b>ω = 72°</b>.</p>
+            
+            <div class="step active" id="q2-s1">
+                <p><b>1. Τι γνωρίζουμε;</b></p>
+                <p>Γνωρίζουμε ότι ω = 72°. Ποια σχέση συνδέει την κεντρική γωνία ω με την εσωτερική γωνία φ;</p>
+                <div class="options">
+                    <div class="option" onclick="checkMCQ('q2a', 1, 3)">ω = φ</div>
+                    <div class="option" onclick="checkMCQ('q2a', 2, 3)">ω = 180° + φ</div>
+                    <div class="option" onclick="checkMCQ('q2a', 3, 3)">ω + φ = 180°</div>
+                </div>
+                <div class="feedback" id="q2a-fb"></div>
+            </div>
+
+            <div class="step" id="q2-s2">
+                <p><b>2. Πράξη:</b></p>
+                <p>Υπολογίστε τη γωνία φ:</p>
+                <div class="input-group">
+                    φ = 180° - <input type="number" id="q2-ans"> °
+                    <button class="btn-check" onclick="checkQ2Final()">Έλεγχος</button>
+                </div>
+                <div class="feedback" id="q2b-fb"></div>
+            </div>
+        </div>
+
+        <div id="q3-area" class="hidden">
+            <h3>Ερώτηση 3: Από τη γωνία στο Πολύγωνο</h3>
+            <p>Ένα κανονικό πολύγωνο έχει εσωτερική γωνία <b>φ = 135°</b>. Πόσες πλευρές έχει;</p>
+
+            <div class="step active" id="q3-s1">
+                <p><b>Βήμα 1: Υπολογισμός κεντρικής γωνίας ω</b></p>
+                <p>Χρησιμοποιούμε τη σχέση ω = 180° - φ.</p>
+                <div class="input-group">
+                    ω = 180° - 135° = <input type="number" id="q3-w-ans"> °
+                    <button class="btn-check" onclick="checkQ3Step1()">Έλεγχος</button>
+                </div>
+                <div class="feedback" id="q3-fb1"></div>
+            </div>
+
+            <div class="step" id="q3-s2">
+                <p><b>Βήμα 2: Εύρεση αριθμού πλευρών ν</b></p>
+                <p>Χρησιμοποιούμε τον τύπο ν = 360° / ω.</p>
+                <div class="input-group">
+                    ν = 360 / <span id="q3-w-val">...</span> = <input type="number" id="q3-n-ans">
+                    <button class="btn-check" onclick="checkQ3Step2()">Έλεγχος</button>
+                </div>
+                <div class="feedback" id="q3-fb2"></div>
+                <div class="teacher-note">
+                    <b>Προσοχή:</b> Οι μαθητές συχνά προσπαθούν να κάνουν απευθείας ν = 360 / 135. Εξηγήστε ότι το 360/ν δίνει την ω.
+                </div>
+            </div>
+        </div>
+
+        <div id="q4-area" class="hidden">
+            <h3>Έλεγχος Κατανόησης (Mini Quiz)</h3>
+            <div id="quiz-container">
+                <p id="quiz-question">Πατήστε το κουμπί για έναρξη.</p>
+                <button class="btn-check" onclick="generateQuiz()">Νέα Ερώτηση</button>
+                <div class="input-group" id="quiz-input-wrap" style="display:none">
+                    Απάντηση: <input type="number" id="quiz-ans">
+                    <button class="btn-check" onclick="checkQuiz()">Υποβολή</button>
+                </div>
+                <div class="feedback" id="quiz-fb"></div>
+            </div>
+        </div>
+
+        <div class="conclusion-box" id="global-conclusion"></div>
+    </div>
+
+    <div id="viz-panel">
+        <div class="card">
+            <svg id="canvas" width="400" height="400" viewBox="0 0 400 400"></svg>
+            <div class="viz-controls">
+                <div class="slider-wrap">
+                    <label>Πλευρές (ν): <b id="n-val">6</b></label>
+                    <input type="range" id="n-slider" min="3" max="30" value="6">
+                </div>
+                <div style="display:flex; justify-content:center; gap:10px; font-size:0.85rem">
+                    <label><input type="checkbox" id="show-w" checked> Εμφάνιση ω</label>
+                    <label><input type="checkbox" id="show-f" checked> Εμφάνιση φ</label>
+                </div>
+                <div class="input-group" style="justify-content:center; font-weight:bold;">
+                    ω = <span id="disp-w">60</span>° | φ = <span id="disp-f">120</span>°
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<script>
+    // State Management
+    let state = {
+        role: localStorage.getItem('role') || 'student',
+        currentTab: 1,
+        n: 6,
+        showW: true,
+        showF: true,
+        quizTarget: 0,
+        quizMode: ''
+    };
+
+    // UI Elements
+    const canvas = document.getElementById('canvas');
+    const nSlider = document.getElementById('n-slider');
+    const nLabel = document.getElementById('n-val');
+    const dispW = document.getElementById('disp-w');
+    const dispF = document.getElementById('disp-f');
+
+    // Initialization
+    function init() {
+        setRole(state.role);
+        updateViz();
+        
+        // Listeners
+        nSlider.addEventListener('input', (e) => {
+            state.n = parseInt(e.target.value);
+            updateViz();
+        });
+        
+        document.getElementById('pres-toggle').addEventListener('change', (e) => {
+            document.body.classList.toggle('presentation', e.target.checked);
+        });
+
+        document.getElementById('show-w').addEventListener('change', (e) => { state.showW = e.target.checked; updateViz(); });
+        document.getElementById('show-f').addEventListener('change', (e) => { state.showF = e.target.checked; updateViz(); });
+    }
+
+    function setRole(role) {
+        state.role = role;
+        localStorage.setItem('role', role);
+        document.body.className = role === 'teacher' ? 'teacher-mode' : '';
+        document.getElementById('btn-student').classList.toggle('active', role === 'student');
+        document.getElementById('btn-teacher').classList.toggle('active', role === 'teacher');
+        
+        if(role === 'teacher') {
+            document.querySelectorAll('.step').forEach(s => s.classList.add('active'));
+        }
+    }
+
+    function switchTab(idx) {
+        state.currentTab = idx;
+        document.querySelectorAll('.tab').forEach((t, i) => t.classList.toggle('active', i+1 === idx));
+        document.getElementById('q1-area').classList.toggle('hidden', idx !== 1);
+        document.getElementById('q2-area').classList.toggle('hidden', idx !== 2);
+        document.getElementById('q3-area').classList.toggle('hidden', idx !== 3);
+        document.getElementById('q4-area').classList.toggle('hidden', idx !== 4);
+        document.getElementById('global-conclusion').style.display = 'none';
+        
+        // Sync Viz
+        if(idx === 1) updateN(6);
+        if(idx === 2) updateN(5);
+        if(idx === 3) updateN(8);
+    }
+
+    function updateN(val) {
+        state.n = val;
+        nSlider.value = val;
+        updateViz();
+    }
+
+    // Geometry Engine
+    function updateViz() {
+        const cx = 200, cy = 200, r = 150;
+        const n = state.n;
+        const omega = 360 / n;
+        const phi = 180 - omega;
+
+        nLabel.innerText = n;
+        dispW.innerText = omega.toFixed(1);
+        dispF.innerText = phi.toFixed(1);
+
+        let svgHtml = '';
+        const points = [];
+
+        // Vertices
+        for(let i=0; i<n; i++) {
+            const angle = (i * 2 * Math.PI / n) - Math.PI/2;
+            points.push({
+                x: cx + r * Math.cos(angle),
+                y: cy + r * Math.sin(angle)
+            });
+        }
+
+        // Draw Polygon
+        let polyPoints = points.map(p => `${p.x},${p.y}`).join(' ');
+        svgHtml += `<polygon points="${polyPoints}" fill="#eff6ff" stroke="var(--primary)" stroke-width="2" />`;
+
+        // Draw Radii to first two points
+        svgHtml += `<line x1="${cx}" y1="${cy}" x2="${points[0].x}" y2="${points[0].y}" stroke="#94a3b8" stroke-dasharray="4" />`;
+        svgHtml += `<line x1="${cx}" y1="${cy}" x2="${points[1].x}" y2="${points[1].y}" stroke="#94a3b8" stroke-dasharray="4" />`;
+        svgHtml += `<circle cx="${cx}" cy="${cy}" r="4" fill="#64748b" />`;
+        svgHtml += `<text x="${cx-10}" y="${cy+20}" font-size="14">O</text>`;
+
+        // Arc for Omega
+        if(state.showW) {
+            const startA = -Math.PI/2;
+            const endA = startA + (2 * Math.PI / n);
+            const arcR = 40;
+            const x1 = cx + arcR * Math.cos(startA);
+            const y1 = cy + arcR * Math.sin(startA);
+            const x2 = cx + arcR * Math.cos(endA);
+            const y2 = cy + arcR * Math.sin(endA);
+            svgHtml += `<path d="M ${x1} ${y1} A ${arcR} ${arcR} 0 0 1 ${x2} ${y2}" fill="none" stroke="#f59e0b" stroke-width="3" />`;
+            svgHtml += `<text x="${cx + 5}" y="${cy - 45}" fill="#b45309" font-weight="bold">ω</text>`;
+        }
+
+        // Arc for Phi (at vertex points[0])
+        if(state.showF) {
+            const pA = points[0];
+            const pB = points[1];
+            const pLast = points[n-1];
+            // Visual arc helper
+            const arcFR = 30;
+            const angleBA = Math.atan2(pB.y - pA.y, pB.x - pA.x);
+            const angleLA = Math.atan2(pLast.y - pA.y, pLast.x - pA.x);
+            const fx1 = pA.x + arcFR * Math.cos(angleBA);
+            const fy1 = pA.y + arcFR * Math.sin(angleBA);
+            const fx2 = pA.x + arcFR * Math.cos(angleLA);
+            const fy2 = pA.y + arcFR * Math.sin(angleLA);
+            svgHtml += `<path d="M ${fx1} ${fy1} A ${arcFR} ${arcFR} 0 0 0 ${fx2} ${fy2}" fill="none" stroke="var(--success)" stroke-width="3" />`;
+            svgHtml += `<text x="${pA.x - 5}" y="${pA.y + 45}" fill="var(--success)" font-weight="bold">φ</text>`;
+        }
+
+        canvas.innerHTML = svgHtml;
+    }
+
+    // Question Logic
+    function checkMCQ(qid, choice, correct) {
+        const fb = document.getElementById(`${qid}-fb`);
+        if(choice === correct) {
+            fb.innerHTML = `<span class="success">✓ Σωστά!</span>`;
+            if(qid === 'q1a') { document.getElementById('q1-s2').classList.add('active'); updateN(4); }
+            if(qid === 'q1b') showConclusion("Η κεντρική γωνία ω υπολογίζεται πάντα από το 360/ν.");
+            if(qid === 'q2a') document.getElementById('q2-s2').classList.add('active');
+        } else {
+            let hint = "Προσπάθησε ξανά.";
+            if(choice == 120 && qid == 'q1a') hint = "Προσοχή! Το 120 είναι η εσωτερική γωνία (φ), όχι η κεντρική (ω).";
+            fb.innerHTML = `<span class="error">✗ ${hint}</span>`;
+        }
+    }
+
+    function checkQ2Final() {
+        const val = parseInt(document.getElementById('q2-ans').value);
+        const fb = document.getElementById('q2b-fb');
+        if(val === 72) {
+            fb.innerHTML = `<span class="success">✓ Σωστά! φ = 180° - 72° = 108°.</span>`;
+            showConclusion("Η κεντρική (ω) και η εσωτερική (φ) γωνία είναι παραπληρωματικές.");
+        } else {
+            fb.innerHTML = `<span class="error">✗ Κάνε την αφαίρεση 180 - 72.</span>`;
+        }
+    }
+
+    function checkQ3Step1() {
+        const val = parseInt(document.getElementById('q3-w-ans').value);
+        const fb = document.getElementById('q3-fb1');
+        if(val === 45) {
+            fb.innerHTML = `<span class="success">✓ Σωστά! ω = 45°.</span>`;
+            document.getElementById('q3-s2').classList.add('active');
+            document.getElementById('q3-w-val').innerText = '45';
+        } else {
+            fb.innerHTML = `<span class="error">✗ Υπολόγισε 180 - 135.</span>`;
+        }
+    }
+
+    function checkQ3Step2() {
+        const val = parseInt(document.getElementById('q3-n-ans').value);
+        const fb = document.getElementById('q3-fb2');
+        if(val === 8) {
+            fb.innerHTML = `<span class="success">✓ Σωστά! ν = 8. Είναι κανονικό οκτάγωνο.</span>`;
+            showConclusion("Για να βρούμε το ν από τη γωνία φ, βρίσκουμε πρώτα την ω.");
+        } else {
+            fb.innerHTML = `<span class="error">✗ Κάνε τη διαίρεση 360 / 45.</span>`;
+        }
+    }
+
+    function showConclusion(txt) {
+        const box = document.getElementById('global-conclusion');
+        box.style.display = 'block';
+        box.innerHTML = `<b>Συμπέρασμα:</b> ${txt}`;
+    }
+
+    // Quiz Engine
+    function generateQuiz() {
+        const modes = ['findW', 'findF', 'findN'];
+        state.quizMode = modes[Math.floor(Math.random() * modes.length)];
+        const ns = [3, 4, 5, 6, 8, 10, 12];
+        const n = ns[Math.floor(Math.random() * ns.length)];
+        const w = 360 / n;
+        const f = 180 - w;
+
+        const qText = document.getElementById('quiz-question');
+        document.getElementById('quiz-input-wrap').style.display = 'flex';
+        document.getElementById('quiz-fb').innerText = '';
+
+        if(state.quizMode === 'findW') {
+            qText.innerText = `Κανονικό πολύγωνο με ν = ${n}. Πόσο είναι η κεντρική γωνία ω;`;
+            state.quizTarget = w;
+        } else if(state.quizMode === 'findF') {
+            qText.innerText = `Κανονικό πολύγωνο με ν = ${n}. Πόσο είναι η εσωτερική γωνία φ;`;
+            state.quizTarget = f;
+        } else {
+            qText.innerText = `Κανονικό πολύγωνο με εσωτερική γωνία φ = ${f}°. Πόσες πλευρές (ν) έχει;`;
+            state.quizTarget = n;
+        }
+        updateN(n);
+    }
+
+    function checkQuiz() {
+        const val = parseFloat(document.getElementById('quiz-ans').value);
+        const fb = document.getElementById('quiz-fb');
+        if(val === state.quizTarget) {
+            fb.innerHTML = `<span class="success">Σωστά! Μπράβο!</span>`;
+        } else {
+            fb.innerHTML = `<span class="error">Λάθος. Η σωστή απάντηση είναι ${state.quizTarget}.</span>`;
+        }
+    }
+
+    init();
+</script>
+
+</body>
+</html>
